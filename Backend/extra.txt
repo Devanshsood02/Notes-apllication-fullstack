@@ -1,0 +1,3 @@
+ uri -  mongodb+srv://server:Sr0vZv8Z9XuXgSI4@cluster0.ybftrro.mongodb.net/
+
+ isme server-- user ka naam hai 
