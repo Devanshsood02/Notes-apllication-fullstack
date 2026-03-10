@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 import "./styles/global.scss";
 import axios from "axios";
-import { Trash2,Pencil } from 'lucide-react';
-
+import { Trash2, Pencil } from "lucide-react";
 
 const App = () => {
   const [notes, setNotes] = useState([]);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [editId, setEditId] = useState("");
 
   async function getNotes() {
     await axios
@@ -20,16 +20,30 @@ const App = () => {
       });
   }
 
+  function handleEdit(note) {
+    setTitle(note.title);
+    setDescription(note.description);
+    setEditId(note._id);
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
-    await axios
-      .post("http://localhost:3000/notes", {
+    if (editId) {
+     await axios.patch(`http://localhost:3000/notes/${editId}`, {
         title: title,
         description: description,
-      })
-      .then((response) => {
-        console.log(response);
       });
+      setEditId(null);
+    } else {
+      await axios
+        .post("http://localhost:3000/notes", {
+          title: title,
+          description: description,
+        })
+        .then((response) => {
+          console.log(response);
+        });
+    }
 
     getNotes(); // after submiting it stores in db and with this function calling its shows in ui frontend
 
@@ -37,17 +51,16 @@ const App = () => {
     setDescription("");
   }
 
-
-
-  async function handledelte(id){
-    await axios.delete(`http://localhost:3000/notes/${id}`)
-    .then((response)=>{
-      console.log(response)
-      getNotes()
-    })
-    .catch(err=>{
-      console.log(err)
-    })
+  async function handledelte(id) {
+    await axios
+      .delete(`http://localhost:3000/notes/${id}`)
+      .then((response) => {
+        console.log(response);
+        getNotes();
+      })
+      .catch((err) => {
+        console.log(err);
+      });
   }
 
   useEffect(() => {
@@ -62,16 +75,16 @@ const App = () => {
           type="text"
           placeholder="Title"
           className="input-title"
+          value={title}
           onChange={(e) => {
             setTitle(e.target.value);
-            value = { title };
           }}
         />
         <textarea
           placeholder="Description"
           className="input-description"
-          onChange={(e)=>{
-setDescription(e.target.value)
+          onChange={(e) => {
+            setDescription(e.target.value);
           }}
           value={description}
         ></textarea>
@@ -86,10 +99,24 @@ setDescription(e.target.value)
               <p className="note-description">{note.description}</p>
 
               <div className="buttons-updation">
-                <button className="btns-update" onClick={()=>{
-                  handledelte(note._id)
-                }}> <Trash2 size={15}/></button>
-                <button className="btns-update"> <Pencil size={15} /></button>
+                <button
+                  className="btns-update"
+                  onClick={() => {
+                    handledelte(note._id);
+                  }}
+                >
+                  {" "}
+                  <Trash2 size={15} />
+                </button>
+                <button
+                  onClick={() => {
+                    handleEdit(note);
+                  }}
+                  className="btns-update"
+                >
+                  {" "}
+                  <Pencil size={15} />
+                </button>
               </div>
             </div>
           );
